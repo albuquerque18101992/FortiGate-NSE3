@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Completo FortiGate (NSE3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        .section-header {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            user-select: none;
+        }
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            background-color: #ffffff;
+            /* Garante que o conteúdo não salte ao abrir */
+            padding-left: 1.5rem; 
+            padding-right: 1.5rem;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        .section-content.active {
+            max-height: 2000px; /* Suficiente para todo o conteúdo */
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .icon-rotate {
+            transition: transform 0.3s ease;
+        }
+        .icon-rotate.active {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-2xl p-6 sm:p-10">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-extrabold text-gray-900 border-b-4 border-red-600 pb-3 inline-block">Resumo Detalhado: Tópicos do FortiGate - NSE3</h1>
+            <p class="text-gray-600 mt-3">Guia rápido de configuração e conceitos para o NSE3.</p>
+        </header>
+
+        <main id="accordion">
+
+            <!-- 1 - Políticas de Firewall (Antigo 3) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section1')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">1. Políticas de Firewall (Estrutura e Ordem)</h2>
+                    <svg id="icon1" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section1" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave (Ordem de Processamento):</p>
+                    <p class="text-sm text-gray-800 mb-4">O FortiGate processa as políticas <strong>de cima para baixo</strong> e para no primeiro *match*. Regras mais específicas (VIPs, tráfego interno) devem vir antes das regras mais gerais (LAN para WAN).</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Elementos Chaves:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Interfaces</strong>: Entrada (Incoming) e Saída (Outgoing) definem a direção do fluxo.</li>
+                        <li><strong>Source/Destination</strong>: Objetos de endereço (IPs/Subredes) que definem quem/para onde o tráfego vai.</li>
+                        <li><strong>Service</strong>: Protocolos e portas permitidos (e.g., HTTP, TCP 80).</li>
+                        <li><strong>NAT</strong>: Habilitar (mascarar IP interno) para tráfego de saída WAN. Desabilitar para tráfego interno ou VIPs.</li>
+                        <li><strong>Security Profiles</strong>: Habilitar inspeção profunda (Deep Inspection) e perfis (Web Filter, AV, IPS).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 2 - Autenticação de Usuários de Rede (Antigo 4) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section2')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">2. Autenticação de Usuários de Rede</h2>
+                    <svg id="icon2" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section2" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Usa a identidade (Usuário/Grupo) em vez do IP para controlar o acesso. O FortiGate pode atuar como servidor (Local) ou integrar-se com externos (LDAP, RADIUS, FortiAuthenticator).</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Método Comum: Captive Portal:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Configuração</strong>: Usuários e Grupos criados (ou sincronizados).</li>
+                        <li><strong>Aplicação</strong>: A Política de Firewall define o <strong>Source</strong> como o `User Group`.</li>
+                        <li><strong>Mecanismo</strong>: Quando um usuário tenta acessar a web, o FortiGate intercepta a requisição e redireciona para uma página de login (Captive Portal).</li>
+                        <li><strong>FSSO (Fortinet Single Sign-On)</strong>: Permite a autenticação transparente (sem Captive Portal) em ambientes Windows AD.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3 - Inspecionar Tráfego SSL (Antigo 5) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section3')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">3. Inspecionar Tráfego SSL (Deep Inspection)</h2>
+                    <svg id="icon3" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section3" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Essencial para inspecionar malware e conteúdo malicioso em HTTPS. Sem inspeção SSL, mais de 80% do tráfego não é visto pelos Security Profiles.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Modos de Inspeção:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Certificate Inspection (Padrão)</strong>: Apenas verifica o certificado de destino (origem), não o conteúdo. Não exige CA nos clientes.</li>
+                        <li><strong>Deep Inspection (Recomendado)</strong>: O FortiGate atua como Man-in-the-Middle, descriptografa o tráfego, inspeciona e re-criptografa. <strong>Requer a instalação da CA do FortiGate nos navegadores/OS clientes.</strong></li>
+                        <li><strong>Exceções</strong>: Criar exceções para sites bancários ou sensíveis à privacidade.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4 - Bloqueio de MalWare (Antigo 6) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section4')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">4. Bloqueio de MalWare (Perfil Antivírus)</h2>
+                    <svg id="icon4" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section4" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Proteção contra vírus e malware usando três métodos principais: <strong>Assinaturas</strong> (FortiGuard), <strong>Heurística</strong> (detecção de novos/não identificados) e <strong>Mobile Malware</strong>.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Melhores Práticas:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Modo Proxy</strong>: Geralmente é o modo preferido para Antivírus, pois permite a inspeção completa do arquivo antes de entregá-lo ao destino (Block).</li>
+                        <li><strong>Opções de Desempacotamento</strong>: Configurar o FortiGate para desempacotar arquivos zipados (archives) e outros tipos de compactação para inspeção.</li>
+                        <li><strong>Cache</strong>: Habilitar o cache para melhorar a performance.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 5 - Controle e Acesso à Web (Antigo 7) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section5')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">5. Controle e Acesso à Web (Web Filtering)</h2>
+                    <svg id="icon5" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section5" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Gerenciar o que os usuários podem ou não acessar na internet, usando a inteligência de categorias do FortiGuard. Controla produtividade, largura de banda e exposição a riscos.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Métodos de Filtragem:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Filtro por Categoria (FortiGuard)</strong>: Ação (`Block`, `Warning`, `Monitor`) definida por categoria (e.g., Bloquear "Jogos", Monitorar "Redes Sociais").</li>
+                        <li><strong>Filtro de URL Estático</strong>: Lista personalizada de URLs para bloqueio ou permissão, ignorando a categorização FortiGuard.</li>
+                        <li><strong>Safe Search</strong>: Forçar mecanismos de busca a filtrar conteúdo adulto ou impróprio.</li>
+                        <li><strong>Quota Limits</strong>: Definir limites de tempo (em minutos) que um grupo pode passar em categorias específicas (e.g., 30 minutos/dia em "Entretenimento").</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 6 - Configurando sistema de prevenção de intrusão (IPS) FortiGate (Antigo 8) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section6')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">6. Configurando IPS (Intrusion Prevention System)</h2>
+                    <svg id="icon6" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section6" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Protege contra exploits conhecidos e vulnerabilidades, inspecionando o payload do pacote. É crucial para proteger servidores contra ataques externos e também clientes contra ameaças internas.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Práticas de Configuração:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Assinaturas</strong>: Use filtros (Severity, Target) para criar um perfil IPS eficiente e com baixo impacto de performance.</li>
+                        <li><strong>Ação</strong>: Ação padrão para assinaturas de alta severidade deve ser `Block` ou `Reset`. Para assinaturas de baixa severidade, use `Monitor` inicialmente para evitar falsos positivos.</li>
+                        <li><strong>Proteção de Buffer Overflow</strong>: Uma das proteções mais importantes para prevenir a execução de código malicioso.</li>
+                        <li><strong>Aplicar</strong>: O perfil IPS deve ser aplicado em políticas de tráfego WAN para LAN (Proteção do servidor) e LAN para WAN (Proteção contra clientes infectados).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 7 - Controlando acesso a aplicativos (Antigo 9) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section7')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">7. Controlando Acesso a Aplicativos (Application Control)</h2>
+                    <svg id="icon7" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section7" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Identifica e controla aplicações baseadas em seus *signatures* e não apenas na porta (e.g., bloqueia Facebook mesmo se estiver usando porta 80/443). Isso é o <strong>Deep Packet Inspection</strong>.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Configuração:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Local</strong>: <strong>Security Profiles > Application Control</strong>.</li>
+                        <li><strong>Filtro</strong>: Bloquear por <strong>Category</strong> (e.g., P2P) ou por <strong>Application Name</strong> específico (e.g., Skype, BitTorrent).</li>
+                        <li><strong>Ação</strong>: `Block` (Bloquear), `Monitor` (Monitorar/Permitir e Logar) ou `Shaper` (Limitar banda).</li>
+                        <li><strong>Importante</strong>: Requer que a política de firewall de saída tenha o <strong>Application Control Profile</strong> anexado.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 8 - Criando Redes Privadas Virtuais IPsec (Antigo 10) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section8')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">8. Criando VPN IPsec (Site-to-Site)</h2>
+                    <svg id="icon8" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section8" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Conecta duas redes (sites) remotas de forma segura pela internet. Usa os protocolos <strong>IKE Phase 1</strong> (Gerenciamento) e <strong>IKE Phase 2</strong> (Dados).</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Fases do IPsec:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Phase 1 (Main/Aggressive Mode)</strong>: Autenticação mútua (via Chave Pré-Compartilhada) e estabelecimento do canal seguro de gerenciamento (ISAKMP SA). Define <strong>Encryption</strong> (AES/3DES) e <strong>Authentication</strong> (SHA1/MD5).</li>
+                        <li><strong>Phase 2 (Quick Mode)</strong>: Negocia os parâmetros para o túnel de dados (IPsec SA). Define o <strong>Source/Destination Subnets</strong> que podem trafegar pelo túnel (Proxy IDs).</li>
+                        <li><strong>Política de Firewall</strong>: Após criar o túnel, deve-se criar uma política de tráfego entre a Interface VPN e a interface de destino (LAN, por exemplo).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 9 - Configurando SSL VPN (Antigo 11) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section9')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">9. Configurando SSL VPN (Acesso Remoto)</h2>
+                    <svg id="icon9" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section9" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Permite que usuários remotos acessem a rede interna usando um navegador (Web Portal) ou o cliente FortiClient (Tunnel Mode). É muito flexível e usa a porta 443 por padrão.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Passos Essenciais:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Usuários/Grupos</strong>: Associar grupos de usuários à SSL VPN.</li>
+                        <li><strong>Portal</strong>: Configurar o portal Web, que define se o modo será <strong>Web</strong> (acesso via browser) ou <strong>Tunnel</strong> (conexão de rede total).</li>
+                        <li><strong>Pool de IPs</strong>: Definir o range de IPs que serão atribuídos aos clientes remotos (e.g., 10.212.134.200-10.212.134.210).</li>
+                        <li><strong>Política de Firewall</strong>: Criar uma política de <strong>SSL-VPN Tunnel Interface</strong> para a interface de destino (LAN), permitindo que o tráfego VPN acesse a rede interna.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 10 - Manutenção e monitoramento do sistema FortiGate (Antigo 12) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section10')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">10. Manutenção e Monitoramento do Sistema</h2>
+                    <svg id="icon10" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section10" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Comandos de Diagnóstico (CLI):</p>
+                    <p class="text-sm text-gray-800 mb-4">O diagnóstico eficiente é feito via Command Line Interface (CLI).</p>
+                    
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><code>diagnose debug flow</code>: A ferramenta mais poderosa para rastrear o caminho de um pacote (Debugging).</li>
+                        <li><code>get system status</code>: Informações sobre firmware, HA, licenças e recursos.</li>
+                        <li><code>diagnose sniffer packet</code>: Captura de pacotes (como o Wireshark, mas no FortiGate) para diagnosticar problemas de conectividade.</li>
+                        <li><strong>Backup/Restore</strong>: Fazer backup da configuração (System > Settings > Configuration) antes de grandes mudanças.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 11 - Configurando o Fortinet Security Fabric (Antigo 13) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section11')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">11. Configurando o Fortinet Security Fabric</h2>
+                    <svg id="icon11" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section11" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Permite que múltiplos produtos Fortinet (FortiGate, FortiAnalyzer, FortiSwitch, FortiAP) compartilhem inteligência e trabalhem juntos como um único sistema de segurança unificado.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Funções e Componentes:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Root FortiGate</strong>: O principal FortiGate que gerencia o Fabric.</li>
+                        <li><strong>Downstream FortiGate</strong>: Dispositivos FortiGate conectados que reportam ao Root.</li>
+                        <li><strong>Práticas</strong>: Habilitar o <strong>Fabric</strong> em <strong>System > Fabric Management</strong> e autorizar os dispositivos *downstream*.</li>
+                        <li><strong>FortiAnalyzer</strong>: Essencial para logs centralizados e relatórios no Fabric.</li>
+                        <li><strong>Automação</strong>: Permite a execução de *playbooks* (sequências de ações) automáticos em resposta a eventos de segurança.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 12 - Alta Disponibilidade (HA) (Antigo 14) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center" onclick="toggleSection('section12')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">12. Alta Disponibilidade (HA)</h2>
+                    <svg id="icon12" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section12" class="section-content border border-t-0 border-gray-200">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Usa dois FortiGates idênticos (Ativo-Passivo ou Ativo-Ativo) para garantir a continuidade do serviço em caso de falha de hardware, fonte de alimentação ou interface.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Modos de HA:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Active-Passive (Recomendado)</strong>: Um FortiGate (Master) processa todo o tráfego. O outro (Slave) fica em *hot standby*. Failover rápido e simples.</li>
+                        <li><strong>Active-Active</strong>: Ambos processam tráfego, mas é mais complexo e usado em casos específicos.</li>
+                        <li><strong>Configuração</strong>: Usar um cabo direto para a porta <strong>HA Heartbeat</strong> (geralmente uma porta dedicada ou a última porta de rede). Ambos devem ter a mesma <strong>Firmware Version</strong> e <strong>Hardware Model</strong>.</li>
+                        <li><strong>Failover</strong>: Monitoramento de link (Interface Monitoring) garante que o Master passe para o Slave se uma porta crítica falhar.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 13 - Configurando o FortiLink (Antigo 15) -->
+            <div class="mb-4 rounded-xl overflow-hidden shadow-lg">
+                <div class="section-header bg-red-600 hover:bg-red-700 text-white p-4 flex justify-between items-center rounded-b-xl" onclick="toggleSection('section13')">
+                    <h2 class="text-xl font-semibold flex-grow text-center">13. Configurando o FortiLink</h2>
+                    <svg id="icon13" class="w-6 h-6 icon-rotate flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="section13" class="section-content border border-t-0 border-gray-200 rounded-b-xl">
+                    <p class="font-bold text-red-600 mb-2">Conceito Chave:</p>
+                    <p class="text-sm text-gray-800 mb-4">Tecnologia proprietária que permite ao FortiGate gerenciar e controlar FortiSwitches (Switches) e FortiAPs (APs Wireless) de forma centralizada. Transforma o FortiGate no controlador.</p>
+
+                    <p class="font-bold text-gray-700 mb-2">Benefícios e Configuração:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-600 ml-4">
+                        <li><strong>Gerenciamento Centralizado</strong>: Todas as configurações de Switch/AP são feitas na GUI do FortiGate.</li>
+                        <li><strong>Política Unificada</strong>: As políticas de firewall podem ser aplicadas diretamente às portas do FortiSwitch.</li>
+                        <li><strong>Configuração</strong>: Habilitar o <strong>FortiLink</strong> em uma ou mais portas do FortiGate (Network > Interfaces) e conectar o FortiSwitch a essa porta.</li>
+                        <li><strong>Quarentena</strong>: O FortiGate pode colocar um dispositivo na porta do FortiSwitch em quarentena automaticamente em caso de detecção de ameaças.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </main>
+        
+        <footer class="mt-8 pt-4 border-t-2 border-gray-300 text-center text-sm text-gray-700">
+            <p>Criado por: <a href="https://www.linkedin.com/in/paulo-albuquerque-99a401117/" target="_blank" class="text-red-600 hover:text-red-800 font-semibold transition duration-200">Paulo Albuquerque</a></p>
+            <p class="mt-1">Guia de Estudo NSE3 - FortiGate.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Função para alternar a visibilidade da seção e girar o ícone
+        function toggleSection(id) {
+            const content = document.getElementById(id);
+            const iconNumber = id.replace('section', ''); 
+            const icon = document.getElementById('icon' + iconNumber);
+
+            const isAlreadyOpen = content.classList.contains('active');
+            
+            // Fecha todos (comportamento de acordeão)
+            document.querySelectorAll('.section-content').forEach(item => {
+                item.classList.remove('active');
+                item.style.maxHeight = '0px';
+            });
+            document.querySelectorAll('.icon-rotate').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Abre o selecionado, se estava fechado
+            if (!isAlreadyOpen) {
+                content.classList.add('active');
+                // Adiciona um pequeno buffer para garantir que não haja cortes
+                content.style.maxHeight = (content.scrollHeight + 50) + "px";
+                icon.classList.add('active');
+            }
+        }
+
+        // Inicia com o primeiro item aberto (opcional)
+        window.onload = () => {
+             // toggleSection('section1'); 
+        };
+    </script>
+</body>
+</html>
